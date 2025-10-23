@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Professional Fibonacci Spiral</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #111;
+    overflow: hidden;
+  }
+  canvas {
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+<canvas id="spiral"></canvas>
+<script>
+const canvas = document.getElementById('spiral');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let centerX = canvas.width / 2;
+let centerY = canvas.height / 2;
+
+// Generate first N Fibonacci numbers
+function generateFibonacci(n) {
+  const fib = [1, 1];
+  for(let i = 2; i < n; i++){
+    fib[i] = fib[i-1] + fib[i-2];
+  }
+  return fib;
+}
+
+// Convert HSV to RGB for infinite color variety
+function hsvToRgb(h, s, v) {
+  let c = v * s;
+  let x = c * (1 - Math.abs((h/60) % 2 - 1));
+  let m = v - c;
+  let r=0, g=0, b=0;
+  if(h>=0 && h<60){ r=c; g=x; b=0; }
+  else if(h>=60 && h<120){ r=x; g=c; b=0; }
+  else if(h>=120 && h<180){ r=0; g=c; b=x; }
+  else if(h>=180 && h<240){ r=0; g=x; b=c; }
+  else if(h>=240 && h<300){ r=x; g=0; b=c; }
+  else { r=c; g=0; b=x; }
+  return `rgb(${Math.floor((r+m)*255)}, ${Math.floor((g+m)*255)}, ${Math.floor((b+m)*255)})`;
+}
+
+const fibNumbers = generateFibonacci(15); // number of arcs
+let dir = 0;
+let x = centerX, y = centerY;
+
+let step = 0;
+function drawSpiral() {
+  ctx.clearRect(0,0,canvas.width, canvas.height);
+  let localX = x;
+  let localY = y;
+  let angleOffset = 0;
+
+  for(let i = 0; i < fibNumbers.length; i++){
+    const radius = fibNumbers[i] * 10;
+    ctx.beginPath();
+    const hue = (i*50 + step) % 360; // changing hue dynamically
+    ctx.strokeStyle = hsvToRgb(hue, 1, 1);
+    ctx.lineWidth = 2 + i*0.3;
+
+    switch(dir){
+      case 0: ctx.arc(localX, localY, radius, Math.PI, 1.5*Math.PI); localX += radius; localY -= radius; break;
+      case 1: ctx.arc(localX, localY, radius, 1.5*Math.PI, 0); localX += radius; localY += radius; break;
+      case 2: ctx.arc(localX, localY, radius, 0, 0.5*Math.PI); localX -= radius; localY += radius; break;
+      case 3: ctx.arc(localX, localY, radius, 0.5*Math.PI, Math.PI); localX -= radius; localY -= radius; break;
+    }
+    ctx.stroke();
+    dir = (dir + 1) % 4;
+  }
+  step += 1;
+  requestAnimationFrame(drawSpiral);
+}
+
+drawSpiral();
+
+// Resize responsive
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  centerX = canvas.width / 2;
+  centerY = canvas.height / 2;
+});
+</script>
+</body>
+</html>
